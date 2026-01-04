@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Sayang!</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <div class="particles"></div>
+
+    <button id="musicBtn" class="btn" style="position: fixed; top: 20px; right: 20px; z-index: 100; font-size: 0.8rem; padding: 8px 15px;">🎵 Play Music</button>
+    <audio id="bgMusic" loop>
+        <source src="assets/musik.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container">
+        <h1 style="font-size: 3.5rem; margin-bottom: 0;">Happy Birthday!</h1>
+        <p>You are my favorite person.</p>
+
+        <div class="glass-card" style="text-align: left; margin-bottom: 30px;">
+            <div id="typingText" style="min-height: 100px; font-size: 1rem;"></div>
+            <p style="text-align: right; font-weight: bold; margin-top: 10px;">- Your Love</p>
+        </div>
+
+        <div class="glass-card" style="padding: 1rem; margin-bottom: 30px;">
+            <p style="margin-bottom: 10px;">Suka kejutannya?</p>
+            <button onclick="kirimWA()" class="btn" style="background: #25D366; width: 100%;">💌 Bilang "I Love You" via WA</button>
+        </div>
+
+        <h2 style="font-family: 'Great Vibes'; color: var(--secondary);">Our Memories</h2>
+        <div class="gallery-grid" id="galleryContainer">
+            </div>
+
+        <div style="margin-top: 50px; font-size: 0.8rem; opacity: 0.6;">Made with ❤️ specially for You from kipli</div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Start Surprise
+        window.onload = function() {
+            startConfetti();
+            typeWriter();
+            renderGallery(37);
+        }
+    </script>
+</body>
+</html>

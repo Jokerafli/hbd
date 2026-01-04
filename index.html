@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counting Down...</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="particles"></div>
+    <div class="container">
+        <div class="glass-card">
+            <h1>Menunggu Waktu...</h1>
+            <p>Sabar ya sayang, ada sesuatu yang spesial sedang dimuat.</p>
+            
+            <div class="timer-grid">
+                <div class="time-box"><span id="d">0</span>Hari</div>
+                <div class="time-box"><span id="h">0</span>Jam</div>
+                <div class="time-box"><span id="m">0</span>Menit</div>
+                <div class="time-box"><span id="s">0</span>Detik</div>
+            </div>
+
+            <p id="waitText" style="font-size: 0.8rem; margin-top: 20px; opacity: 0.7;">Gembok akan terbuka otomatis saat waktu habis.</p>
+            
+            <a href="puzzle.html" id="btnUnlock" class="btn hidden">🔓 Buka Gembok</a>
+        </div>
+    </div>
+    <script src="script.js"></script>
+    <script>initCountdown();</script>
+</body>
+</html>

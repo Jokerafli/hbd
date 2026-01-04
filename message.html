@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untuk Kamu ❤️</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="bg-loader"></div>
+
+    <audio id="musik" loop>
+        <source src="assets/musik.mp3" type="audio/mpeg">
+    </audio>
+    <button class="btn" onclick="toggleMusic()" style="position:fixed; top:20px; right:20px; z-index:99;">🎵 Musik</button>
+
+    <div class="container">
+        <div class="glass-box">
+            <h1>Happy Birthday!</h1>
+            
+            <div id="typing" style="min-height: 150px; text-align: left; font-size: 1rem;"></div>
+
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.3);">
+                <p style="font-size: 0.9rem;">Kalau kamu baca ini dan kangen aku, klik tombol ini ya:</p>
+                <button onclick="kirimWA()" class="btn" style="background:#25D366;">💌 Kirim 'I Miss You'</button>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <input type="text" id="wishInput" class="wish-input" placeholder="Tulis harapanmu di sini...">
+                <button onclick="simpanHarapan()" class="btn" style="padding: 8px 20px; font-size: 0.9rem;">Simpan Harapan ✨</button>
+                <div id="wishContainer" class="wish-list"></div>
+            </div>
+
+            <br><br>
+            <a href="gallery.html" class="btn">Lihat Kenangan Kita ➡️</a>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Pesan Surat
+        const pesan = `Hai sayang, selamat ulang tahun! 🎉\n\nTerima kasih sudah jadi bagian terbaik di hidupku. Semoga di usia yang baru ini kamu makin bahagia, sehat selalu, dan tercapai semua cita-citamu.\n\nAku sayang banget sama kamu. Jangan lupa senyum hari ini ya! ❤️`;
+        
+        typeWriter(pesan, 'typing');
+        loadHarapan(); // Load harapan dari memori HP
+    </script>
+</body>
+</html>

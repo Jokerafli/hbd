@@ -1,32 +1,579 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Counting Down...</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <title>Stranger Feelings - Happy Birthday</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Handlee&family=Merriweather:wght@900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #110022;
+            --neon-pink: #ff0055;
+            --neon-blue: #00f0ff;
+            --neon-amber: #ffbd00;
+            --stranger-red: #C11B1B;
+            --font-title: 'Merriweather', serif;
+            --font-hand: 'Handlee', cursive;
+            --font-mono: 'Share Tech Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            color: #fff;
+            font-family: var(--font-mono);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- CRT Overlay Effect --- */
+        .crt-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.8;
+        }
+
+        /* --- Intro Section --- */
+        #intro {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 100;
+            background: #000;
+        }
+
+        .stranger-title {
+            font-family: var(--font-title);
+            font-size: 4rem; /* Base size, will be responsive */
+            text-transform: uppercase;
+            color: transparent;
+            -webkit-text-stroke: 2px var(--stranger-red);
+            letter-spacing: -2px;
+            position: relative;
+            text-align: center;
+            line-height: 1;
+            filter: drop-shadow(0 0 10px var(--stranger-red));
+        }
+
+        .stranger-title span {
+            display: inline-block;
+            transform: scale(30); /* Start zoomed out drastically */
+            opacity: 0;
+        }
+
+        .glow-bar {
+            width: 0%;
+            height: 3px;
+            background: var(--stranger-red);
+            box-shadow: 0 0 15px var(--stranger-red);
+            margin: 20px auto;
+        }
+
+        /* --- Audio Player (Cassette) --- */
+        .cassette-player {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 500;
+            background: #222;
+            border: 2px solid #444;
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .cassette-player:hover { transform: scale(1.05); }
+        .tape-wheels { display: flex; gap: 5px; }
+        .wheel { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; border-style: dashed; animation: spin 2s linear infinite paused; }
+        .playing .wheel { animation-play-state: running; }
+        
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- Particle Canvas --- */
+        #dust-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- Section 1: Alphabet Wall --- */
+        #alphabet-wall {
+            min-height: 100vh;
+            padding: 50px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #2a0e36 0%, #110022 100%);
+        }
+
+        .wall-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 800px;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .letter-box {
+            position: relative;
+            text-align: center;
+            width: 50px;
+            cursor: pointer;
+        }
+
+        .bulb {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #444;
+            margin: 0 auto 5px;
+            transition: all 0.3s;
+            box-shadow: 0 0 0 rgba(0,0,0,0);
+        }
+
+        .letter {
+            font-family: var(--font-hand);
+            font-size: 2rem;
+            font-weight: bold;
+            color: #000;
+            text-shadow: 0 0 2px rgba(255,255,255,0.5); /* Paint look */
+        }
+
+        .letter-box:hover .letter { color: #fff; }
+
+        /* Colors for bulbs */
+        .c-1 .bulb { background-color: #004444; } 
+        .c-1:hover .bulb, .c-1.active .bulb { background-color: var(--neon-blue); box-shadow: 0 0 20px var(--neon-blue); }
+
+        .c-2 .bulb { background-color: #440044; }
+        .c-2:hover .bulb, .c-2.active .bulb { background-color: var(--neon-pink); box-shadow: 0 0 20px var(--neon-pink); }
+
+        .c-3 .bulb { background-color: #443300; }
+        .c-3:hover .bulb, .c-3.active .bulb { background-color: var(--neon-amber); box-shadow: 0 0 20px var(--neon-amber); }
+
+        #wall-message {
+            font-family: var(--font-mono);
+            font-size: 1.5rem;
+            color: var(--neon-blue);
+            text-align: center;
+            min-height: 60px;
+            text-shadow: 0 0 5px var(--neon-blue);
+        }
+
+        /* --- Section 2: Polaroid Gallery --- */
+        #polaroid-gallery {
+            min-height: 100vh;
+            padding: 50px;
+            background: #1a1a1a;
+            background-image: url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&q=80&w=2000'); /* Wood texture */
+            background-size: cover;
+            background-blend-mode: multiply;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            overflow: hidden;
+        }
+
+        .polaroid {
+            background: #fff;
+            padding: 15px 15px 50px 15px;
+            width: 250px;
+            box-shadow: 5px 10px 20px rgba(0,0,0,0.5);
+            transform: rotate(-5deg);
+            opacity: 0; /* Hidden initially for GSAP */
+            transition: transform 0.3s;
+        }
+        
+        .polaroid:nth-child(even) { transform: rotate(3deg); }
+        .polaroid:hover { transform: scale(1.1) rotate(0deg) !important; z-index: 10; }
+
+        .polaroid img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            filter: sepia(30%) contrast(1.2);
+            border: 1px solid #ccc;
+        }
+
+        .caption {
+            font-family: var(--font-hand);
+            color: #333;
+            font-size: 1.2rem;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* --- Section 3: The Promise --- */
+        #promise {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .split-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            transition: opacity 1s ease;
+        }
+
+        .upside-down {
+            background: url('https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?auto=format&fit=crop&q=80&w=1920') no-repeat center/cover;
+            filter: hue-rotate(240deg) invert(10%) contrast(1.5);
+            z-index: 1;
+        }
+
+        .real-world {
+            background: url('https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?auto=format&fit=crop&q=80&w=1920') no-repeat center/cover;
+            z-index: 2;
+            clip-path: circle(0% at 50% 50%); /* Start hidden */
+            transition: clip-path 0.8s ease-out;
+            filter: brightness(1.1) sepia(20%);
+        }
+
+        #promise:hover .real-world {
+            clip-path: circle(150% at 50% 50%);
+        }
+
+        .promise-text {
+            position: absolute;
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+        }
+
+        .promise-text h2 {
+            font-family: var(--font-title);
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .promise-hint {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            animation: pulse 2s infinite;
+        }
+
+        /* --- Footer --- */
+        footer {
+            height: 50vh;
+            background: linear-gradient(to top, #000, #110022);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .moon {
+            position: absolute;
+            top: 10%;
+            width: 200px;
+            height: 200px;
+            background: #ffbd00;
+            border-radius: 50%;
+            box-shadow: 0 0 60px #ffbd00;
+            opacity: 0.8;
+        }
+
+        .bikes {
+            position: absolute;
+            bottom: 20px;
+            width: 150px;
+            opacity: 0.6;
+            filter: brightness(0); /* Silhouette */
+            animation: bikeRide 20s linear infinite;
+        }
+
+        @keyframes bikeRide {
+            0% { transform: translateX(-120vw) translateY(0); }
+            50% { transform: translateX(0) translateY(-20px); }
+            100% { transform: translateX(120vw) translateY(0); }
+        }
+
+        @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+        /* --- Konami Easter Egg --- */
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        #konami-modal {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            background: #fff;
+            color: #000;
+            padding: 20px;
+            z-index: 10000;
+            border: 5px solid var(--neon-pink);
+            text-align: center;
+            box-shadow: 0 0 50px var(--neon-pink);
+        }
+        #konami-modal h3 { font-family: var(--font-title); margin-bottom: 10px; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stranger-title { font-size: 2rem; }
+            .wall-container { gap: 8px; }
+            .letter-box { width: 35px; }
+            .letter { font-size: 1.5rem; }
+        }
+
+    </style>
 </head>
 <body>
-    <div class="particles"></div>
-    <div class="container">
-        <div class="glass-card">
-            <h1>Menunggu Waktu...</h1>
-            <p>Sabar ya sayang, ada sesuatu yang spesial sedang dimuat.</p>
-            
-            <div class="timer-grid">
-                <div class="time-box"><span id="d">0</span>Hari</div>
-                <div class="time-box"><span id="h">0</span>Jam</div>
-                <div class="time-box"><span id="m">0</span>Menit</div>
-                <div class="time-box"><span id="s">0</span>Detik</div>
-            </div>
 
-            <p id="waitText" style="font-size: 0.8rem; margin-top: 20px; opacity: 0.7;">Gembok akan terbuka otomatis saat waktu habis.</p>
-            
-            <a href="puzzle.html" id="btnUnlock" class="btn hidden">🔓 Buka Gembok</a>
+    <div class="crt-overlay"></div>
+
+    <div class="cassette-player" onclick="toggleMusic()">
+        <div class="tape-wheels">
+            <div class="wheel"></div>
+            <div class="wheel"></div>
         </div>
+        <span>PLAY MIXTAPE</span>
+        <audio id="bg-music" loop>
+            <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        </audio>
     </div>
-    <script src="script.js"></script>
-    <script>initCountdown();</script>
-</body>
-</html>
+
+    <canvas id="dust-canvas"></canvas>
+
+    <section id="intro">
+        <div class="stranger-title" id="title-text">
+            <span>S</span><span>T</span><span>R</span><span>A</span><span>N</span><span>G</span><span>E</span><span>R</span>
+            <br>
+            <span>F</span><span>E</span><span>E</span><span>L</span><span>I</span><span>N</span><span>G</span><span>S</span>
+        </div>
+        <div class="glow-bar"></div>
+    </section>
+
+    <section id="alphabet-wall">
+        <h2 style="font-family: var(--font-title); margin-bottom: 30px; text-shadow: 0 0 10px #fff;">MESSAGE FROM THE UPSIDE DOWN</h2>
+        <div class="wall-container" id="wall">
+            </div>
+        <div id="wall-message">Hover over the letters...</div>
+    </section>
+
+    <section id="polaroid-gallery">
+        <div class="polaroid">
+            <img src="https://images.unsplash.com/photo-1517021897933-0e0319cfbc28?auto=format&fit=crop&q=80&w=400" alt="Memory 1">
+            <div class="caption">The Arcade Date</div>
+        </div>
+        <div class="polaroid">
+            <img src="https://images.unsplash.com/photo-1522263842439-347f062b8475?auto=format&fit=crop&q=80&w=400" alt="Memory 2">
+            <div class="caption">Starcourt Mall</div>
+        </div>
+        <div class="polaroid">
+            <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&q=80&w=400" alt="Memory 3">
+            <div class="caption">Hawkins Lab</div>
+        </div>
+        <div class="polaroid">
+            <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&q=80&w=400" alt="Memory 4">
+            <div class="caption">Snow Ball Dance</div>
+        </div>
+    </section>
+
+    <section id="promise">
+        <div class="split-bg upside-down"></div>
+        <div class="split-bg real-world"></div>
+        <div class="promise-text">
+            <h2>I will always find you.</h2>
+            <p style="font-size: 1.2rem;">Even if the world turns Upside Down.</p>
+            <p class="promise-hint">(Hover to bring the light)</p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="moon"></div>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/d/d7/Bicycle_icon.svg" class="bikes" alt="Bikes">
+        <p style="position: absolute; bottom: 10px; font-size: 0.8rem; color: #888;">Made with ❤️ from 1985</p>
+    </footer>
+
+    <div id="konami-modal">
+        <h3>CHEAT CODE ACTIVATED!</h3>
+        <p>You found the secret stash of Eggos!</p>
+        <br>
+        <img src="https://media.giphy.com/media/l1J9sBCbyZs92zmpO/giphy.gif" style="width: 100%; border-radius: 5px;">
+        <button onclick="document.getElementById('konami-modal').style.display='none'" style="margin-top:10px; padding: 5px 10px; background:var(--neon-pink); border:none; color:white; cursor:pointer;">Close</button>
+    </div>
+
+    <audio id="sfx-success" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+
+    <script>
+        // --- 1. PARTICLE SYSTEM (Golden Dust) ---
+        const canvas = document.getElementById('dust-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+                this.color = `rgba(255, 189, 0, ${Math.random() * 0.5})`; // Gold
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if(this.size > 0.2) this.size -= 0.01;
+                if(this.size <= 0.2) this.size = Math.random() * 2 + 0.5;
+                
+                // Wrap around screen
+                if(this.x > canvas.width) this.x = 0;
+                if(this.x < 0) this.x = canvas.width;
+                if(this.y > canvas.height) this.y = 0;
+                if(this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            for(let i=0; i<50; i++) particles.push(new Particle());
+        }
+        function animateParticles() {
+            ctx.clearRect(0,0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateParticles);
+        }
+        initParticles();
+        animateParticles();
+
+        // --- 2. INTRO ANIMATION (GSAP) ---
+        const tl = gsap.timeline();
+
+        // Animate letters coming together
+        tl.to(".stranger-title span", {
+            duration: 3,
+            scale: 1,
+            opacity: 1,
+            stagger: 0.1,
+            ease: "power4.out",
+            textShadow: "0 0 20px #C11B1B"
+        })
+        .to(".glow-bar", {
+            width: "50%",
+            duration: 1.5,
+            ease: "power2.out"
+        })
+        .to(".stranger-title", {
+            duration: 1,
+            scale: 1.1,
+            repeat: 1,
+            yoyo: true
+        })
+        .to("#title-text", {
+            duration: 1,
+            opacity: 0,
+            onComplete: () => {
+                document.getElementById('title-text').innerHTML = "HAPPY<br>BIRTHDAY";
+                document.querySelector('.stranger-title').style.color = "#C11B1B"; // Solid color for reading
+                document.querySelector('.stranger-title').style.webkitTextStroke = "0px";
+            }
+        })
+        .to("#title-text", {
+            duration: 2,
+            opacity: 1,
+            scale: 1
+        });
+
+        // --- 3. ALPHABET WALL LOGIC ---
+        const wall = document.getElementById('wall');
+        const messageDisplay = document.getElementById('wall-message');
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        
+        // Custom messages for specific letters (You can edit these!)
+        const memories = {
+            'A': "Adventures we've had",
+            'B': "Best friend forever",
+            'L': "Love you to the moon",
+            'S': "Starcourt Mall date",
+            'Z': "Zooming on bikes"
+        };
+
+        alphabet.split('').forEach((char, index) => {
+            const box = document.createElement('div');
+            box.className = `letter-box c-${(index % 3) + 1}`; // Cycle 3 colors
+            box.innerHTML = `<div class="bulb"></div><div class="letter">${char}</div>`;
+            
+            box.addEventListener('mouseenter', () => {
+                messageDisplay.innerText = memories[char] || `Decoding Letter ${char}...`;
+                messageDisplay.style.opacity = 1;
+            });
+            
+            wall.appendChild(box);
+        });
+
+        // --- 4. SCROLL TRIGGER (Polaroids) ---
+        gsap.registerPlugin(ScrollTrigger);
+        
+        gsap.utils.toArray(".polaroid").forEach((photo, i) => {
+            gsap.to(photo, {
+                scrollTrigger: {
+                    trigger: photo,
+                    start: "top 80%",
+                    toggleActions: "play none none reverse"
+                },
+                opacity: 1,
+                rotate: (i % 2 === 0 ? 3 : -5), // Reset to slight tilt
+                y: -20,
+                duration: 0.8,
+                delay: i * 0.1
+            });
+        });
+
+        // --- 5. AUDIO PLAYER ---
+        const music = document.getElementById('bg-music');
+        const player = document.querySelector('.cassette-player');
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if(isPlaying) {
+                music.pause();
+                player.classList.remove('playing');
+            } els
